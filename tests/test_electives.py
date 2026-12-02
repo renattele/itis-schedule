@@ -134,6 +134,38 @@ def test_blockchain_matches_parenthetical_alias():
     ]
     matched = find_elective_match("Блокчейн-технологии", pool)
     assert [m.instructor for m in matched] == ["Хайруллин А.Ф."]
+    with_curriculum = find_elective_match(
+        "Блокчейн-технологии (Функциональное программирование)", pool
+    )
+    assert [m.instructor for m in with_curriculum] == ["Хайруллин А.Ф."]
+
+
+def test_choice_with_curriculum_parenthetical_and_instructor_suffix():
+    frontend = _lesson(
+        subject="Скриптинг, визуализация (Frontend)",
+        instructor="Зайцева Д.А.",
+        room="",
+    )
+    scripting = _lesson(
+        subject="Скриптинг, визуализация",
+        instructor="Костюк Д.И.",
+        room="1305",
+    )
+    robotics = _lesson(
+        subject="Проектный практикум по робототехнике. Часть 1 (Robotics)",
+        instructor="Загиров А.И.",
+        room="1308",
+    )
+    pool = [frontend, scripting, robotics]
+    assert find_elective_match(
+        "Frontend для начинающих (Скриптинг, визуализация) - Зайцева Д.А.", pool
+    ) == [frontend]
+    assert find_elective_match("Скриптинг, визуализация - Костюк Д.И.", pool) == [
+        scripting
+    ]
+    assert find_elective_match(
+        "Robotics - Загиров А. (Проектный практикум по робототехнике. Часть 1)", pool
+    ) == [robotics]
 
 
 def test_cloud_does_not_match_parenthetical_sibling_course():

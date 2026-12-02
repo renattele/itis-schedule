@@ -508,21 +508,29 @@ def subgroups_in(text: str) -> set[int]:
     return found
 
 
+_CHOICE_INSTR_RE = re.compile(r"[—–-]\s*([А-ЯЁ][а-яё]+)\s+[А-ЯЁ]\.(?:\s*[А-ЯЁ]\.)?")
+
+
 def find_elective_match(choice: str, available_lessons: List[Lesson]) -> List[Lesson]:
     """Find scheduled lessons matching the user's choice string."""
     if not choice:
         return []
 
-    instructor_match = re.search(r"[–-]\s*([А-ЯЁ][а-яё]+)\s+[А-ЯЁ]\.", choice)
-    instructor_surname = instructor_match.group(1).lower() if instructor_match else ""
+    instructor_match = _CHOICE_INSTR_RE.search(choice)
+    instructor_surname = (
+        normalize_text(instructor_match.group(1)) if instructor_match else ""
+    )
     choice_groups = subgroups_in(choice)
+    choice_clean = _CHOICE_INSTR_RE.sub(" ", choice)
+    outer = re.sub(r"\([^)]*\)", " ", choice_clean).strip()
+    choice_title = outer if _choice_tokens(outer) else choice_clean
 
     matches = []
     for lesson in available_lessons:
         titles = _primary_titles(lesson.subject)
         if not titles:
             continue
-        if not any(_titles_match(choice, title) for title in titles):
+        if not any(_titles_match(choice_title, title) for title in titles):
             continue
         if instructor_surname:
             lesson_text = normalize_text(f"{lesson.subject} {lesson.instructor}")
